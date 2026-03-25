@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EMBER — Counselor Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>body { font-family:'DM Sans',sans-serif; background:#0f0f11; color:#e8e6e0; }
+  .card { background:#1a1a1f; border:1px solid #2a2a32; border-radius:14px; }</style>
+</head>
+<body class="p-6">
+  <div class="flex items-center justify-between mb-8" style="max-width:800px;margin:0 auto 2rem">
+    <div>
+      <h1 class="text-2xl font-semibold">Counselor dashboard</h1>
+      <p class="text-sm" style="color:#888">Anonymized risk overview · No raw data visible</p>
+    </div>
+    <a href="index.html" class="text-sm px-4 py-2 rounded-lg" style="background:#1a1a1f;border:1px solid #2a2a32">User view</a>
+  </div>
+
+  <div style="max-width:800px;margin:0 auto" class="space-y-5">
+
+    <!-- Metric row -->
+    <div class="grid grid-cols-3 gap-4">
+      <div class="card p-4 text-center">
+        <p class="text-xs mb-1" style="color:#888">Monitored</p>
+        <p class="text-2xl font-semibold">48</p>
+      </div>
+      <div class="card p-4 text-center">
+        <p class="text-xs mb-1" style="color:#888">Elevated</p>
+        <p class="text-2xl font-semibold" style="color:#fbbf24">6</p>
+      </div>
+      <div class="card p-4 text-center">
+        <p class="text-xs mb-1" style="color:#888">High risk</p>
+        <p class="text-2xl font-semibold" style="color:#f87171">2</p>
+      </div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="card p-6">
+      <h2 class="text-sm font-medium mb-4" style="color:#aaa">Anonymous cohort scores (today)</h2>
+      <canvas id="cohortChart" height="80"></canvas>
+    </div>
+
+    <!-- Alert table -->
+    <div class="card p-6">
+      <h2 class="text-sm font-medium mb-4" style="color:#aaa">Flagged individuals (consented)</h2>
+      <div class="space-y-3" id="alertList"></div>
+    </div>
+
+    <!-- Privacy note -->
+    <div class="card p-4">
+      <p class="text-xs" style="color:#555">
+        This dashboard receives only anonymized risk scores. No behavioral data, journal entries, or
+        personal information is ever transmitted. Users control all disclosures.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Simulated cohort data (demo — replace with real aggregation in production)
+    const cohort = [
+      {id:"User #A01",score:0.91,trend:"rising 3 days",level:"high"},
+      {id:"User #B07",score:0.74,trend:"stable",level:"medium"},
+      {id:"User #C12",score:0.68,trend:"improving",level:"medium"},
+    ];
+
+    const scores = [0.91, 0.74, 0.68, 0.45, 0.42, 0.38, 0.31, 0.28];
+    const labels = scores.map((_,i)=>`User #${String(i+1).padStart(2,'0')}`);
+    const colors = scores.map(s => s>0.65 ? "#f87171" : s>0.4 ? "#fbbf24" : "#4ade80");
+
+    new Chart(document.getElementById("cohortChart").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels, datasets:[{data:scores,backgroundColor:colors,borderRadius:6}]
+      },
+      options: {
+        responsive:true,
+        scales:{
+          y:{min:0,max:1,ticks:{color:"#666"},grid:{color:"#1e1e26"}},
+          x:{ticks:{color:"#666"},grid:{display:false}}
+        },
+        plugins:{legend:{display:false}}
+      }
+    });
+
+    const alertList = document.getElementById("alertList");
+    cohort.forEach(u=>{
+      const bg = u.level==="high"?"#1f1018":"#1a1808";
+      const bd = u.level==="high"?"#3a1a2a":"#3a3008";
+      const col = u.level==="high"?"#f87171":"#fbbf24";
+      alertList.innerHTML += `
+        <div style="background:${bg};border:1px solid ${bd};border-radius:8px" class="p-3 flex items-center justify-between">
+          <div>
+            <span style="font-size:13px;font-weight:500;color:${col}">${u.id}</span>
+            <span style="font-size:12px;color:#888;margin-left:10px">Score ${u.score} · ${u.trend}</span>
+          </div>
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:${bg};border:1px solid ${col};color:${col}">${u.level}</span>
+        </div>`;
+    });
+  </script>
+</body>
+</html>

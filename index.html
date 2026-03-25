@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EMBER — Emotional Risk Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; background: #0f0f11; color: #e8e6e0; }
+    .gauge-arc { transition: stroke-dashoffset 1s ease; }
+    .card { background: #1a1a1f; border: 1px solid #2a2a32; border-radius: 14px; }
+    .risk-low  { color: #4ade80; }
+    .risk-med  { color: #fbbf24; }
+    .risk-high { color: #f87171; }
+    input[type=range] { accent-color: #818cf8; }
+  </style>
+</head>
+<body class="min-h-screen p-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">EMBER</h1>
+      <p class="text-sm" style="color:#888">Emotional Risk Engine · All processing on your device</p>
+    </div>
+    <div class="flex gap-3">
+      <a href="counselor.html" class="text-sm px-4 py-2 rounded-lg" style="background:#1a1a1f;border:1px solid #2a2a32">Counselor view</a>
+      <div class="flex items-center gap-2 text-sm px-4 py-2 rounded-lg" style="background:#1a2a1f;border:1px solid #2a3a2a">
+        <div class="w-2 h-2 rounded-full" style="background:#4ade80"></div>
+        Privacy on
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6" style="max-width:700px;margin:0 auto">
+
+    <!-- Risk Gauge Card -->
+    <div class="card p-6 flex flex-col items-center">
+      <p class="text-sm mb-4" style="color:#888">Your current risk score</p>
+      <svg width="200" height="120" viewBox="0 0 200 120">
+        <!-- background arc -->
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2a2a32" stroke-width="14" stroke-linecap="round"/>
+        <!-- score arc (id=gaugeArc) -->
+        <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none"
+          stroke="#818cf8" stroke-width="14" stroke-linecap="round"
+          stroke-dasharray="251" stroke-dashoffset="251" class="gauge-arc"/>
+        <text id="gaugeScore" x="100" y="90" text-anchor="middle"
+          style="font-size:28px;font-weight:600;fill:#e8e6e0">0.0</text>
+        <text id="gaugeLabel" x="100" y="112" text-anchor="middle"
+          style="font-size:12px;fill:#888">no data yet</text>
+      </svg>
+    </div>
+
+    <!-- Check-in Form -->
+    <div class="card p-6">
+      <h2 class="text-base font-medium mb-4">Daily check-in</h2>
+      <p class="text-sm mb-5" style="color:#888">Answer honestly. Nothing leaves this device.</p>
+
+      <div id="questions" class="space-y-5"></div>
+
+      <!-- Journal field -->
+      <div class="mt-5">
+        <label class="block text-sm mb-2" style="color:#aaa">Optional: Write anything on your mind</label>
+        <textarea id="journalInput" rows="3" placeholder="How are you feeling today..."
+          class="w-full rounded-lg p-3 text-sm" style="background:#111118;border:1px solid #2a2a32;color:#e8e6e0;resize:none"
+          oninput="recalculate()"></textarea>
+      </div>
+
+      <button onclick="submitCheckIn()"
+        class="mt-5 w-full py-3 rounded-lg font-medium text-sm"
+        style="background:#818cf8;color:#fff">
+        Calculate my risk score
+      </button>
+    </div>
+
+    <!-- Nudge Card (hidden until scored) -->
+    <div id="nudgeCard" class="card p-5 hidden">
+      <p class="text-xs mb-1 font-medium" style="color:#888">EMBER says</p>
+      <p id="nudgeText" class="text-sm" style="color:#e8e6e0;line-height:1.6"></p>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="card p-6">
+      <h2 class="text-base font-medium mb-4">7-day trend</h2>
+      <canvas id="trendChart" height="120"></canvas>
+      <p class="text-xs mt-3" style="color:#555">Data stored only in this browser. Clear anytime.</p>
+    </div>
+
+    <!-- Privacy Proof Panel -->
+    <details class="card p-5">
+      <summary class="text-sm font-medium cursor-pointer" style="color:#888">
+        Privacy audit — what's stored on this device
+      </summary>
+      <div id="privacyPanel" class="mt-4 text-xs font-mono space-y-2" style="color:#4ade80"></div>
+      <button onclick="clearAllData()" class="mt-4 text-xs px-3 py-1.5 rounded" style="background:#1f1018;border:1px solid #3a1a2a;color:#f87171">
+        Delete all my data
+      </button>
+    </details>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
